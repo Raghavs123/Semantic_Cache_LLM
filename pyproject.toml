@@ -8,7 +8,6 @@ version = "1.0.0"
 description = "A semantic cache in front of an LLM FAQ bot, with a measured hit rate, false-hit count and latency."
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
 authors = [{ name = "Your Name" }]
 keywords = ["llm", "semantic-cache", "embeddings", "faq-bot", "rag", "fastapi"]
 dependencies = [

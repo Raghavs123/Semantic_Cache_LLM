@@ -3,7 +3,7 @@ from pathlib import Path
 
 # Settings use paths relative to the project root (data/faqs.json, .env, logs/),
 # so run from there no matter which folder this script was launched from.
-os.chdir(Path(__file__).resolve().parents[1])
+os.chdir(Path(__file__).resolve().parents[1]) 
 
 from faqcache.cache import SemanticCache          # noqa: E402
 from faqcache.config import Settings              # noqa: E402

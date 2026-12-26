@@ -5,10 +5,12 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from faqcache import __version__
 from faqcache.config import get_settings
+from faqcache.demo_page import DEMO_HTML
 from faqcache.factory import build_bot
 from faqcache.service import FAQBot, answer_dict
 
@@ -41,6 +43,10 @@ def create_app(bot: FAQBot | None = None) -> FastAPI:
         yield
 
     app = FastAPI(title="Semantic FAQ Cache", version=__version__, lifespan=lifespan)
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def demo() -> str:
+        return DEMO_HTML
 
     @app.get("/healthz")
     def healthz() -> dict:

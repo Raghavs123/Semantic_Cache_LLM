@@ -221,7 +221,3 @@ docs/ROADMAP.md   the 3-day build plan, step by step
   provided but were **not run** while building this repo (no Docker, no API keys on the build
   machine). The offline path, tests, evaluation, comparison and replay **were** run.
 * DemoMart and every FAQ are fictional.
-
-## License
-
-MIT

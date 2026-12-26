@@ -23,7 +23,8 @@ RUN python -c "from sentence_transformers import SentenceTransformer as S; S('${
 
 COPY data ./data
 
-RUN useradd --create-home appuser && chown -R appuser /app
+# uid 1000: Hugging Face Spaces run containers as user 1000, so the files must belong to it
+RUN useradd --create-home --uid 1000 appuser && chown -R appuser /app
 USER appuser
 
 EXPOSE 8000
