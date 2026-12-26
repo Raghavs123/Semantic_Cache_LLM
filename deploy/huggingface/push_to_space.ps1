@@ -1,4 +1,6 @@
 # Push this project to a Hugging Face Space (Docker type).
+# NOTE: Docker Spaces need a paid (PRO) Hugging Face plan. The free route is
+# deploy/static-space/push_static_space.ps1 (a static results page).
 #
 # Why a script? A Space needs a settings block at the top of README.md. We keep that block
 # out of the GitHub README, so this script makes a temporary copy of the project, puts the

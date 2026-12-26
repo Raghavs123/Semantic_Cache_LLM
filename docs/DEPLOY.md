@@ -1,38 +1,49 @@
-# Deploy the demo (Hugging Face Space, free, no API key)
+# Deploying the project
 
-Status: the app and the demo page were tested locally with Uvicorn.
-**The Docker build and the Space itself were NOT tested** (no Docker on the build machine).
-The first build on Hugging Face is the real test of the `Dockerfile`.
+Two ways. Neither has been run on a real host yet (no Docker on the build machine, and the
+Hugging Face account was used only to look at the "New Space" form).
 
-## What visitors will see
-- A page at `/` where they type a question and see CACHE HIT or LLM (miss), the similarity
-  score (0 to 1: how close two questions are in meaning), and the closest stored question.
-- A banner that says the LLM is **simulated** (no key). Cache hits are real stored FAQ answers.
-- API docs at `/docs`; `GET /healthz`, `POST /v1/ask`, `GET /v1/stats`.
+## Option A: free static showcase page (Hugging Face "Static" Space)  <- chosen
 
-## Steps
-1. **Commit your work** to git first (the script uploads the last commit, not loose files).
-2. On huggingface.co create a **New Space**: SDK = **Docker**, template = **Blank**,
-   hardware = **CPU basic (free)**, visibility = public.
-3. Make an access token: Settings, Access Tokens, role **write**. Keep it private.
-4. From the repo root, in PowerShell:
+Hugging Face marks the **Gradio** and **Docker** Space types as **paid (PRO)**; only **Static**
+is free (seen on the New Space form, 26 Dec 2026). A static Space cannot run Python, so it
+cannot run the cache. Instead it shows the project's **real measured results**.
+
+Files: `deploy/static-space/`
+- `build.py` makes `index.html` from `reports/*` and `examples.json` (no hand-typed numbers).
+- `capture_examples.py` re-runs six example questions through the real cache.
+- `README.md` holds the Space settings (`sdk: static`).
+- `push_static_space.ps1` uploads `index.html` + `README.md` to your Space.
+
+Steps:
+1. huggingface.co, New Space: owner = you, name = `semantic-faq-cache`, SDK = **Static**,
+   template = Blank, visibility = Public. Create it.
+2. Settings, Access Tokens, make a token with role **write**. Keep it private.
+3. From the repo root in PowerShell:
    ```powershell
-   .\deploy\huggingface\push_to_space.ps1 -SpaceId "YOUR_USERNAME/semantic-faq-cache"
+   Set-ExecutionPolicy -Scope Process Bypass      # only if scripts are blocked
+   .\deploy\static-space\push_static_space.ps1 -SpaceId "YOUR_USERNAME/semantic-faq-cache"
    ```
    Git asks for a username (your Hugging Face name) and a password (paste the **token**).
-5. Open the Space page and watch the **Logs** tab. The first build downloads PyTorch and the
-   embedding model, so expect several minutes. When the log shows Uvicorn running, open the app.
+4. Open `https://huggingface.co/spaces/YOUR_USERNAME/semantic-faq-cache`. A static Space is
+   live in seconds.
 
-## How you update it later
-Edit and test locally, `git commit`, `git push` to GitHub (backup), then run the script again.
-It force-pushes a fresh copy to the Space, which rebuilds and restarts.
+To refresh after re-running experiments: `python deploy/static-space/capture_examples.py`
+(needs the project installed), then `python deploy/static-space/build.py`, then step 3 again.
 
-## Things to know
-- **Free Spaces sleep** when nobody visits. The next visitor waits for a restart, and the
-  in-memory cache starts again from the stored FAQs.
-- **Never put a key in git.** If you later add a real LLM, set `FAQ_LLM_PROVIDER` and the key
-  in the Space's **Settings, Variables and secrets** page.
-- **Before using a real key, add protection to the API** (an API key header + rate limit).
-  Right now anyone with the URL can call `/v1/ask`; with the fake LLM that costs nothing.
-- If the build fails, copy the error from the Logs tab. Likely spots: the PyTorch CPU wheel
-  line or the model download line in the Dockerfile.
+## Option B: live demo with a real server (needs a paid plan or another host)
+
+The app also serves a demo page at `/` (`src/faqcache/demo_page.py`) and has a `Dockerfile`.
+- **Hugging Face Docker Space (needs PRO):** `deploy/huggingface/push_to_space.ps1` and
+  `SPACE_README_HEADER.md` are ready; the Docker build was never tested.
+- **Other hosts** (Render, Cloud Run, Fly.io, Koyeb): free tiers are usually 512 MB RAM and
+  often ask for a card. The embedding model (about 1 GB) will not fit; a smaller model means
+  choosing a new threshold again.
+
+Before using a real LLM key on any public server, add an API-key check and rate limit
+(anyone with the URL can call `/v1/ask`). Never put a key in git.
+
+## Run it locally (works today)
+```powershell
+uvicorn faqcache.api:app --port 8000     # demo page at http://127.0.0.1:8000
+```
